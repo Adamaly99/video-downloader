@@ -10,21 +10,29 @@ export default async function handler(req, res) {
     }
 
     try {
-        // API service gratuit pour downloader vidéos
-        const apiUrl = `https://api.allapi.cloud/api/download?url=${encodeURIComponent(url)}&type=${format}`;
-        
-        const response = await fetch(apiUrl);
+        // Cobalt.tools API - gratuit, YouTube/TikTok/Instagram
+        const response = await fetch("https://api.cobalt.tools/api/json", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                url: url,
+                vCodec: format === "mp3" ? "h264" : "h264",
+                aFormat: format === "mp3" ? "mp3" : "best",
+                filenamePattern: "basic"
+            })
+        });
+
         const data = await response.json();
 
-        if (!data.success || !data.downloadUrl) {
-            throw new Error("Download service unavailable");
+        if (!data.url) {
+            throw new Error("Video not found or unavailable");
         }
 
         return res.status(200).json({
-            downloadUrl: data.downloadUrl,
-            filename: data.filename || `video.${format}`
+            downloadUrl: data.url,
+            filename: `video.${format}`
         });
     } catch (error) {
-        return res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: "Service unavailable. Try another video." });
     }
 }
