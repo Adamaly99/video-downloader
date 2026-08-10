@@ -6,12 +6,12 @@ async function downloadVideo() {
     const btn = document.getElementById("download-btn");
 
     if (!url) {
-        alert("Please enter a URL");
+        showError("Please enter a URL");
         return;
     }
 
     if (!isValidUrl(url)) {
-        alert("Invalid URL. Use YouTube, TikTok, or Instagram links.");
+        showError("Invalid URL. Use YouTube, TikTok, or Instagram links.");
         return;
     }
 
@@ -34,18 +34,22 @@ async function downloadVideo() {
 
         showResult(data);
     } catch (error) {
-        alert("Error: " + error.message);
+        showError(error.message || "Unexpected error");
     } finally {
         btn.disabled = false;
         document.getElementById("loading").style.display = "none";
     }
 }
 
+function showError(message) {
+    document.getElementById("status").textContent = "❌ " + message;
+    document.getElementById("result").style.display = "block";
+}
+
 function isValidUrl(url) {
     const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)/;
     const tiktokRegex = /^(https?:\/\/)?(www\.)?tiktok\.com/;
     const instagramRegex = /^(https?:\/\/)?(www\.)?instagram\.com/;
-    
     return youtubeRegex.test(url) || tiktokRegex.test(url) || instagramRegex.test(url);
 }
 
